@@ -28,7 +28,7 @@ Web app to manage hiring in one place: job posts, applications, interviews, offe
 |---|---|---|---|
 | 1 | Deep Lambhade  | [@VRDeep101](https://github.com/VRDeep101) | main |
 | 2 | Harinee M | [@harinee-m](https://github.com/harinee-m) | dev/harinee-m |
-| 3 | Ilamukilan S | [@ilamukilan29-glitch](https://github.com/ilamukilan29-glitch) | dev/Ilamukilan> |
+| 3 | Ilamukilan S | [@ilamukilan29-glitch](https://github.com/ilamukilan29-glitch) | dev/Ilamukilan |
 | 4 | <Name> | [@<username>](https://github.com/<username>) | dev/<username> |
 | 5 | <Name> | [@<username>](https://github.com/<username>) | dev/<username> |
 
