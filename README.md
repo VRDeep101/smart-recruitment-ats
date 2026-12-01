@@ -41,7 +41,32 @@ Web app to manage hiring in one place: job posts, applications, interviews, offe
 
 ## Setup
 
-Coming after Week 1.
+### Backend authentication module
+
+```bash
+cd backend
+cp .env.example .env
+npm install
+npm run db:generate
+npm run db:migrate
+npm run dev
+```
+
+Configure `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_ISSUER`,
+`JWT_AUDIENCE`, and `CORS_ORIGIN` in `.env`. Do not commit real secrets.
+
+### Authentication endpoints
+
+| Method | Endpoint | Body / Authorization | Success |
+|---|---|---|---|
+| POST | `/api/auth/register` | `{ "name", "email", "password" }` | `201`, candidate account |
+| POST | `/api/auth/login` | `{ "email", "password" }` | `200`, JWT and safe user |
+| GET | `/api/auth/me` | `Authorization: Bearer <token>` | `200`, current user |
+
+Public registration always creates `CANDIDATE` accounts. Privileged roles must
+be assigned by a trusted administrative process. Authentication failures use
+`401`; authorization failures use `403`. Errors use the shared
+`success`/`message`/`error.code` response format.
 
 ## Limitations
 
