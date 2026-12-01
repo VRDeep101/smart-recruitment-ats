@@ -1,48 +1,16 @@
-# Smart Recruitment & ATS
+# React + Vite
 
-Qveto Technologies Web Development Project 1
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## About
+Currently, two official plugins are available:
 
-Web app to manage hiring in one place: job posts, applications, interviews, offers, and onboarding. Admin, HR, and Candidate have separate dashboards, and access is enforced on the server.
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## Features
+## React Compiler
 
-- Role-based dashboards (Admin, HR, Candidate)
-- Job posting and online applications
-- Pipeline: Applied → Screening → Interview → Selected → Offered
-- Interview scheduling and email notifications
-- Offer letter generation
-- Hiring analytics
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## Tech Stack
+## Expanding the ESLint configuration
 
-- Frontend: React, HTML, CSS, JavaScript/TypeScript
-- Backend: Node.js, Express
-- Database: PostgreSQL
-- Tests: unit, API, and browser E2E (planned)
-
-## Contributors
-
-| # | Name | GitHub | Branch |
-|---|---|---|---|
-| 1 | Deep Lambhade  | [@VRDeep101](https://github.com/VRDeep101) | main |
-| 2 | Harinee M | [@harinee-m](https://github.com/harinee-m) | dev/harinee-m |
-| 3 | Ilamukilan S | [@ilamukilan29-glitch](https://github.com/ilamukilan29-glitch) | dev/Ilamukilan |
-| 4 | <Name> | [@<username>](https://github.com/<username>) | dev/<username> |
-| 5 | <Name> | [@<username>](https://github.com/<username>) | dev/<username> |
-
-## Contributing
-
-- Work only in your branch `dev/<username>`.
-- Commit every day. Use prefixes: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`.
-- Open a Pull Request to `main`. The lead reviews and merges.
-- Never commit `.env` files, secrets, or resumes.
-
-## Setup
-
-Coming after Week 1.
-
-## Limitations
-
-Internship prototype. Email and payments may be mocked.)
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
