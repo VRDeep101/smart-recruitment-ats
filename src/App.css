@@ -1,0 +1,327 @@
+
+/* =========================================
+   TALENTFLOW LOGIN PAGE
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+/* LOGIN PAGE BACKGROUND */
+
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f8f8fc;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* LEFT WELCOME PANEL */
+
+.welcome-panel {
+  background:
+    radial-gradient(circle at 15% 20%, #42317d 0, transparent 35%),
+    linear-gradient(145deg, #11152e, #201847 65%, #30205b);
+  color: white;
+  padding: 45px 9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-panel::after {
+  content: "";
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border: 1px solid #ffffff18;
+  border-radius: 50%;
+  right: -150px;
+  bottom: -130px;
+  box-shadow:
+    0 0 0 45px #ffffff08,
+    0 0 0 90px #ffffff05;
+}
+
+/* BRAND */
+
+.brand,
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.brand {
+  position: relative;
+  z-index: 1;
+}
+
+.brand-icon {
+  background: linear-gradient(135deg, #a78bfa, #7654ed);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: white;
+}
+
+/* WELCOME CONTENT */
+
+.welcome-content {
+  max-width: 490px;
+  position: relative;
+  z-index: 1;
+}
+
+.eyebrow {
+  color: #8869ec;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.welcome-content .eyebrow {
+  color: #c3adff;
+}
+
+.welcome-content h1 {
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 1.12;
+  margin: 22px 0;
+  letter-spacing: -2px;
+}
+
+.welcome-content h1 span {
+  color: #ad91ff;
+}
+
+.welcome-content > p {
+  color: #c0bfd2;
+  line-height: 1.8;
+  font-size: 15px;
+  max-width: 390px;
+}
+
+/* WELCOME STATS */
+
+.welcome-stats {
+  display: flex;
+  gap: 50px;
+  margin-top: 55px;
+}
+
+.welcome-stats h3 {
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+
+.welcome-stats p {
+  font-size: 12px;
+  color: #b6b2ce;
+}
+
+/* FOOTER */
+
+.panel-footer {
+  color: #a6a0c0;
+  font-size: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+/* RIGHT FORM PANEL */
+
+.form-panel {
+  display: grid;
+  place-items: center;
+  padding: 45px 9%;
+}
+
+/* LOGIN CARD */
+
+.login-card {
+  width: 100%;
+  max-width: 410px;
+  padding: 35px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 15px 45px rgba(45, 28, 91, 0.08);
+}
+
+.login-card h2 {
+  color: #17162b;
+  font-size: 30px;
+  margin-top: 13px;
+  letter-spacing: -1px;
+}
+
+.form-description {
+  color: #88869a;
+  font-size: 14px;
+  margin: 12px 0 34px;
+}
+
+/* LOGIN FORM */
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-card label {
+  color: #302e43;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.login-card input:not([type="checkbox"]) {
+  width: 100%;
+  height: 50px;
+  border: 1px solid #e5e3ee;
+  border-radius: 10px;
+  padding: 0 15px;
+  outline: none;
+  background: white;
+  font-family: inherit;
+  font-size: 13px;
+  margin-bottom: 23px;
+}
+
+.login-card input:focus {
+  border-color: #8869ec;
+  box-shadow: 0 0 0 3px #8869ec18;
+}
+
+/* PASSWORD */
+
+.password-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 65px !important;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 13px;
+  top: 15px;
+  background: none;
+  border: none;
+  color: #7654dc;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* REMEMBER ME */
+
+.remember-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 24px !important;
+  font-weight: 500 !important;
+  color: #777487 !important;
+}
+
+.remember-option input {
+  accent-color: #7957e8;
+}
+
+/* LOGIN BUTTON */
+
+.primary-button {
+  height: 51px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #7654df, #9a6df0);
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.primary-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px #7654df40;
+}
+
+.primary-button span {
+  margin-left: 8px;
+}
+
+/* REGISTER LINK */
+
+.signup-text {
+  text-align: center;
+  color: #858296;
+  font-size: 13px;
+  margin-top: 28px;
+}
+
+.signup-text a {
+  color: #7654dc;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.signup-text a:hover {
+  text-decoration: underline;
+}
+
+/* BOTTOM TEXT */
+
+.form-bottom {
+  text-align: center;
+  color: #aaa7b6;
+  font-size: 11px;
+  margin-top: 45px;
+}
+
+/* MOBILE BRAND */
+
+.mobile-brand {
+  display: none;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 800px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-panel {
+    display: none;
+  }
+
+  .form-panel {
+    min-height: 100vh;
+    padding: 35px 22px;
+  }
+
+  .mobile-brand {
+    display: flex;
+    margin-bottom: 55px;
+    color: #17162b;
+  }
+
+  .login-card h2 {
+    font-size: 26px;
+  }
+}
