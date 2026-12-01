@@ -53,7 +53,7 @@ npm run dev
 ```
 
 Configure `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_ISSUER`,
-`JWT_AUDIENCE`, and `CORS_ORIGIN` in `.env`. Do not commit real secrets.
+`JWT_AUDIENCE`, `CORS_ORIGIN`, and `UPLOAD_DIR` in `.env`. Do not commit real secrets.
 
 ### Authentication endpoints
 
@@ -62,6 +62,12 @@ Configure `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_ISSUER`,
 | POST | `/api/auth/register` | `{ "name", "email", "password" }` | `201`, candidate account |
 | POST | `/api/auth/login` | `{ "email", "password" }` | `200`, JWT and safe user |
 | GET | `/api/auth/me` | `Authorization: Bearer <token>` | `200`, current user |
+
+### Candidate resume endpoint
+
+| Method | Endpoint | Body / Authorization | Success |
+|---|---|---|---|
+| POST | `/api/candidate/resume` | `Authorization: Bearer <candidate-token>` and multipart field `resume` | `200`, resume metadata |
 
 Public registration always creates `CANDIDATE` accounts. Privileged roles must
 be assigned by a trusted administrative process. Authentication failures use

@@ -12,6 +12,7 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().min(1),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(3000),
+  UPLOAD_DIR: z.string().min(1).default("uploads/resumes"),
 });
 
 const result = envSchema.safeParse(process.env);

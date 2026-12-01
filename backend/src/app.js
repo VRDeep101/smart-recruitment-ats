@@ -3,6 +3,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const { env } = require("./config/env");
 const authRoutes = require("./routes/authRoutes");
+const candidateRoutes = require("./routes/candidateRoutes");
 const { errorHandler } = require("./errors/errorHandler");
 const { AppError } = require("./errors/AppError");
 
@@ -25,6 +26,7 @@ app.use(
 app.use(express.json({ limit: "100kb" }));
 
 app.use("/api/auth", authRoutes);
+app.use("/api/candidate", candidateRoutes);
 
 app.use((_request, _response, next) => {
   next(new AppError(404, "Route not found", "NOT_FOUND"));

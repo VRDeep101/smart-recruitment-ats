@@ -21,6 +21,21 @@ model User {
   role         UserRole @default(CANDIDATE)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  resume       Resume?
 
   @@map("users")
+}
+
+model Resume {
+  id             String   @id @default(cuid())
+  candidateId    String   @unique
+  candidate      User     @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  storedFilename String
+  originalName   String
+  mimeType       String
+  fileSize       Int
+  uploadedAt     DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("resumes")
 }
