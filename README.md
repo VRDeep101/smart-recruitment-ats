@@ -69,6 +69,14 @@ Configure `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_ISSUER`,
 |---|---|---|---|
 | POST | `/api/candidate/resume` | `Authorization: Bearer <candidate-token>` and multipart field `resume` | `200`, resume metadata |
 
+### Interview endpoints
+
+| Method | Endpoint | Authorization | Success |
+|---|---|---|---|
+| POST | `/api/interviews` | `Bearer <ADMIN-or-HR-token>` | `201`, scheduled interview |
+| PATCH | `/api/interviews/:interviewId` | `Bearer <ADMIN-or-HR-token>` | `200`, rescheduled interview |
+| DELETE | `/api/interviews/:interviewId` | `Bearer <ADMIN-or-HR-token>` | `200`, cancelled interview |
+
 Public registration always creates `CANDIDATE` accounts. Privileged roles must
 be assigned by a trusted administrative process. Authentication failures use
 `401`; authorization failures use `403`. Errors use the shared
