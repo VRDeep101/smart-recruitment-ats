@@ -1,3 +1,8 @@
+process.env.DATABASE_URL = "postgresql://test:test@localhost:5432/test?schema=public";
+process.env.JWT_SECRET = "test-only-secret-that-is-at-least-32-characters";
+process.env.CORS_ORIGIN = "http://localhost:5173";
+process.env.NODE_ENV = "test";
+
 const { z } = require("zod");
 const { AppError } = require("../src/errors/AppError");
 const { errorHandler } = require("../src/errors/errorHandler");

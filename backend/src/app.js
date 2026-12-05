@@ -13,17 +13,46 @@ const { AppError } = require("./errors/AppError");
 const app = express();
 
 app.disable("x-powered-by");
-app.use(helmet());
+if (env.TRUST_PROXY > 0) {
+  app.set("trust proxy", env.TRUST_PROXY);
+}
+
+app.use(
+  helmet({
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+        objectSrc: ["'none'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        ...(env.NODE_ENV === "production" ? { upgradeInsecureRequests: [] } : {}),
+      },
+    },
+    referrerPolicy: { policy: "no-referrer" },
+  })
+);
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || env.corsOrigins.includes(origin)) {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      if (env.corsOrigins.includes(origin)) {
         callback(null, true);
         return;
       }
       callback(new AppError(403, "Origin is not allowed", "CORS_FORBIDDEN"));
     },
     credentials: true,
+    methods: env.corsMethods,
+    allowedHeaders: env.corsAllowedHeaders,
+    optionsSuccessStatus: 204,
   })
 );
 app.use(express.json({ limit: "100kb" }));

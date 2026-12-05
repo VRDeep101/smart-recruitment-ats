@@ -2,16 +2,24 @@ const { ZodError } = require("zod");
 const multer = require("multer");
 const { AppError } = require("./AppError");
 const { Prisma } = require("@prisma/client");
+const { env } = require("../config/env");
 
 function logError(error, request) {
-  console.error(JSON.stringify({
+  const safeUrl = request?.originalUrl ? request.originalUrl.split("?")[0] : undefined;
+  const entry = {
     level: "error",
     timestamp: new Date().toISOString(),
     method: request?.method,
-    path: request?.originalUrl,
+    path: safeUrl,
+    errorType: error?.constructor?.name,
     code: error?.code,
-    message: error?.message,
-  }));
+  };
+
+  if (env.NODE_ENV === "development") {
+    entry.developmentOnly = true;
+  }
+
+  console.error(JSON.stringify(entry));
 }
 
 function errorHandler(error, request, response, _next) {

@@ -55,6 +55,17 @@ npm run dev
 Configure `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_ISSUER`,
 `JWT_AUDIENCE`, `CORS_ORIGIN`, and `UPLOAD_DIR` in `.env`. Do not commit real secrets.
 
+Day 5 security variables:
+
+- `CORS_METHODS`: comma-separated HTTP methods allowed by CORS.
+- `CORS_ALLOWED_HEADERS`: comma-separated request headers allowed by CORS.
+- `TRUST_PROXY`: trusted reverse-proxy hop count. Use `0` when no proxy exists.
+- `AUTH_RATE_LIMIT_WINDOW_MS`: authentication rate-limit window in milliseconds.
+- `AUTH_RATE_LIMIT_MAX`: maximum login attempts within the configured window.
+
+Production deployments must use explicit HTTPS frontend origins in `CORS_ORIGIN`
+and must not use wildcard origins or localhost origins. Never commit `.env`.
+
 ### Authentication endpoints
 
 | Method | Endpoint | Body / Authorization | Success |
