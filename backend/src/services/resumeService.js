@@ -12,7 +12,18 @@ const ZIP_SIGNATURES = [
 ];
 
 function validatePdf(buffer) {
-  return buffer.length >= 5 && buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+  if (buffer.length < 25 || buffer.subarray(0, 5).toString("ascii") !== "%PDF-") {
+    return false;
+  }
+
+  const contents = buffer.toString("latin1");
+  const hasCrossReference = /(?:^|\n)xref(?:\r?\n|\s)/m.test(contents)
+    || /\/Type\s*\/XRef\b/.test(contents);
+  return (
+    hasCrossReference &&
+    /trailer\b/.test(contents) &&
+    /startxref\s+\d+\s+%%EOF\s*$/.test(contents)
+  );
 }
 
 function validateDocx(buffer) {
@@ -27,6 +38,18 @@ function validateDocx(buffer) {
   } catch {
     return false;
   }
+}
+
+function sanitizeOriginalFilename(filename, extension) {
+  const basename = filename
+    .replace(/\\/g, "/")
+    .split("/")
+    .pop()
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .trim()
+    .slice(0, 255);
+
+  return basename || `resume${extension}`;
 }
 
 async function validateResumeFile(file) {
@@ -79,13 +102,13 @@ async function replaceResume(candidateId, file) {
       create: {
         candidateId,
         storedFilename,
-        originalName: file.originalname,
+        originalName: sanitizeOriginalFilename(file.originalname, extension),
         mimeType: file.mimetype,
         fileSize: file.size,
       },
       update: {
         storedFilename,
-        originalName: file.originalname,
+        originalName: sanitizeOriginalFilename(file.originalname, extension),
         mimeType: file.mimetype,
         fileSize: file.size,
       },
