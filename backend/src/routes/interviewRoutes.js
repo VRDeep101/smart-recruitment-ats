@@ -1,11 +1,12 @@
 const express = require("express");
 const { authenticate } = require("../middleware/authenticate");
 const { authorizeRoles } = require("../middleware/authorizeRoles");
-const { validate } = require("../middleware/validate");
+const { validate, validateParams } = require("../middleware/validate");
 const { asyncHandler } = require("../middleware/asyncHandler");
 const {
   createInterviewSchema,
   rescheduleInterviewSchema,
+  interviewIdParamSchema,
 } = require("../validation/interviewValidation");
 const interviewController = require("../controllers/interviewController");
 
@@ -22,6 +23,7 @@ router.post(
 router.patch(
   "/:interviewId",
   ...manageInterview,
+  validateParams(interviewIdParamSchema),
   validate(rescheduleInterviewSchema),
   asyncHandler(interviewController.reschedule)
 );
@@ -29,6 +31,7 @@ router.patch(
 router.delete(
   "/:interviewId",
   ...manageInterview,
+  validateParams(interviewIdParamSchema),
   asyncHandler(interviewController.cancel)
 );
 

@@ -1,9 +1,22 @@
 const { ZodError } = require("zod");
 const multer = require("multer");
 const { AppError } = require("./AppError");
-const { env } = require("../config/env");
+const { Prisma } = require("@prisma/client");
 
-function errorHandler(error, _request, response, _next) {
+function logError(error, request) {
+  console.error(JSON.stringify({
+    level: "error",
+    timestamp: new Date().toISOString(),
+    method: request?.method,
+    path: request?.originalUrl,
+    code: error?.code,
+    message: error?.message,
+  }));
+}
+
+function errorHandler(error, request, response, _next) {
+  logError(error, request);
+
   if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
     return response.status(400).json({
       success: false,
@@ -63,8 +76,28 @@ function errorHandler(error, _request, response, _next) {
     });
   }
 
-  if (env.NODE_ENV !== "production") {
-    console.error(error);
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === "P2002") {
+      return response.status(409).json({
+        success: false,
+        message: "A record with these values already exists",
+        error: { code: "CONFLICT" },
+      });
+    }
+    if (error.code === "P2025") {
+      return response.status(404).json({
+        success: false,
+        message: "The requested record was not found",
+        error: { code: "NOT_FOUND" },
+      });
+    }
+    if (error.code === "P2003") {
+      return response.status(400).json({
+        success: false,
+        message: "The related record is invalid",
+        error: { code: "INVALID_RELATION" },
+      });
+    }
   }
 
   return response.status(500).json({

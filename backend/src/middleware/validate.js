@@ -10,4 +10,16 @@ function validate(schema) {
   };
 }
 
-module.exports = { validate };
+function validateParams(schema) {
+  return function paramValidationMiddleware(request, _response, next) {
+    const result = schema.safeParse(request.params);
+    if (!result.success) {
+      next(result.error);
+      return;
+    }
+    request.params = result.data;
+    next();
+  };
+}
+
+module.exports = { validate, validateParams };

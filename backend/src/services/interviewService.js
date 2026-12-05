@@ -1,5 +1,7 @@
 const { prisma } = require("../config/prisma");
 const { AppError } = require("../errors/AppError");
+const { createNotification } = require("./notificationService");
+const { sendNotificationEmail } = require("./simulatedEmailService");
 
 const ACTIVE_STATUSES = ["SCHEDULED"];
 
@@ -77,7 +79,7 @@ async function createInterview(user, input) {
   }
 
   try {
-    return await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const application = await tx.application.findUnique({
         where: { id: input.applicationId },
         include: { candidate: { select: { id: true, role: true } } },
@@ -136,8 +138,31 @@ async function createInterview(user, input) {
         data: { status: "INTERVIEW" },
       });
 
-      return interview;
+      const notifications = [];
+      const candidateNotification = await createNotification(tx, {
+        recipientId: application.candidateId,
+        type: "INTERVIEW_SCHEDULED",
+        relatedEntityId: interview.id,
+        dedupeKey: `INTERVIEW_SCHEDULED:${interview.id}:${application.candidateId}`,
+        details: { scheduledAt: scheduledAt.toISOString() },
+      });
+      if (candidateNotification) notifications.push(candidateNotification);
+
+      if (interviewer?.id) {
+        const interviewerNotification = await createNotification(tx, {
+          recipientId: interviewer.id,
+          type: "INTERVIEW_SCHEDULED",
+          relatedEntityId: interview.id,
+          dedupeKey: `INTERVIEW_SCHEDULED:${interview.id}:${interviewer.id}`,
+          details: { scheduledAt: scheduledAt.toISOString() },
+        });
+        if (interviewerNotification) notifications.push(interviewerNotification);
+      }
+
+      return { interview, notifications };
     }, { isolationLevel: "Serializable" });
+    await triggerEmails(result.notifications);
+    return result.interview;
   } catch (error) {
     if (isConflictDatabaseError(error)) {
       throw overlapError();
@@ -148,7 +173,7 @@ async function createInterview(user, input) {
 
 async function rescheduleInterview(user, interviewId, input) {
   try {
-    return await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const interview = await tx.interview.findUnique({
         where: { id: interviewId },
         include: { application: true },
@@ -187,11 +212,36 @@ async function rescheduleInterview(user, interviewId, input) {
         excludeId: interview.id,
       });
 
-      return tx.interview.update({
+      const updated = await tx.interview.update({
         where: { id: interview.id },
         data: { scheduledAt, endsAt, durationMinutes },
       });
+
+      const notifications = [];
+      const candidateNotification = await createNotification(tx, {
+        recipientId: interview.candidateId,
+        type: "INTERVIEW_RESCHEDULED",
+        relatedEntityId: interview.id,
+        dedupeKey: `INTERVIEW_RESCHEDULED:${interview.id}:${scheduledAt.toISOString()}:${interview.candidateId}`,
+        details: { scheduledAt: scheduledAt.toISOString() },
+      });
+      if (candidateNotification) notifications.push(candidateNotification);
+
+      if (interview.interviewerId) {
+        const interviewerNotification = await createNotification(tx, {
+          recipientId: interview.interviewerId,
+          type: "INTERVIEW_RESCHEDULED",
+          relatedEntityId: interview.id,
+          dedupeKey: `INTERVIEW_RESCHEDULED:${interview.id}:${scheduledAt.toISOString()}:${interview.interviewerId}`,
+          details: { scheduledAt: scheduledAt.toISOString() },
+        });
+        if (interviewerNotification) notifications.push(interviewerNotification);
+      }
+
+      return { interview: updated, notifications };
     }, { isolationLevel: "Serializable" });
+    await triggerEmails(result.notifications);
+    return result.interview;
   } catch (error) {
     if (isConflictDatabaseError(error)) {
       throw overlapError();
@@ -201,7 +251,7 @@ async function rescheduleInterview(user, interviewId, input) {
 }
 
 async function cancelInterview(user, interviewId) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const interview = await tx.interview.findUnique({
       where: { id: interviewId },
       include: { application: true },
@@ -220,11 +270,50 @@ async function cancelInterview(user, interviewId) {
       throw new AppError(409, "The interview is already cancelled", "INTERVIEW_ALREADY_CANCELLED");
     }
 
-    return tx.interview.update({
+    const cancelled = await tx.interview.update({
       where: { id: interview.id },
       data: { status: "CANCELLED" },
     });
+
+    const notifications = [];
+    const candidateNotification = await createNotification(tx, {
+      recipientId: interview.candidateId,
+      type: "INTERVIEW_CANCELLED",
+      relatedEntityId: interview.id,
+      dedupeKey: `INTERVIEW_CANCELLED:${interview.id}:${interview.candidateId}`,
+    });
+    if (candidateNotification) notifications.push(candidateNotification);
+
+    if (interview.interviewerId) {
+      const interviewerNotification = await createNotification(tx, {
+        recipientId: interview.interviewerId,
+        type: "INTERVIEW_CANCELLED",
+        relatedEntityId: interview.id,
+        dedupeKey: `INTERVIEW_CANCELLED:${interview.id}:${interview.interviewerId}`,
+      });
+      if (interviewerNotification) notifications.push(interviewerNotification);
+    }
+
+    return { interview: cancelled, notifications };
   }, { isolationLevel: "Serializable" });
+  await triggerEmails(result.notifications);
+  return result.interview;
+}
+
+async function triggerEmails(notifications) {
+  for (const notification of notifications) {
+    try {
+      await sendNotificationEmail(notification);
+    } catch (error) {
+      console.error(JSON.stringify({
+        level: "error",
+        timestamp: new Date().toISOString(),
+        code: "EMAIL_SERVICE_ERROR",
+        notificationId: notification.id,
+        message: error instanceof Error ? error.message : "Unexpected email service error",
+      }));
+    }
+  }
 }
 
 module.exports = { createInterview, rescheduleInterview, cancelInterview };

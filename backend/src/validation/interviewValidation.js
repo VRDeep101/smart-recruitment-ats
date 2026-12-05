@@ -2,6 +2,9 @@ const { z } = require("zod");
 
 const cuidSchema = z.string().trim().min(1).max(191);
 const roomSchema = z.string().trim().min(1).max(100).optional();
+const interviewIdParamSchema = z.object({
+  interviewId: cuidSchema,
+}).strict();
 
 const createInterviewSchema = z
   .object({
@@ -20,4 +23,8 @@ const rescheduleInterviewSchema = z
   })
   .strict();
 
-module.exports = { createInterviewSchema, rescheduleInterviewSchema };
+module.exports = {
+  createInterviewSchema,
+  rescheduleInterviewSchema,
+  interviewIdParamSchema,
+};

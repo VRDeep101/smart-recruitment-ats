@@ -20,7 +20,7 @@ async function authenticate(request, _response, next) {
         issuer: env.JWT_ISSUER,
         audience: env.JWT_AUDIENCE,
       });
-    } catch (_error) {
+    } catch {
       throw new AppError(401, "Invalid or expired token", "INVALID_TOKEN");
     }
 
@@ -35,7 +35,7 @@ async function authenticate(request, _response, next) {
 
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, name: true, email: true, role: true, createdAt: true },
+      select: { id: true, name: true, email: true, role: true, organizationId: true, createdAt: true },
     });
 
     if (!user) {

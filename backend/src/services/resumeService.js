@@ -24,7 +24,7 @@ function validateDocx(buffer) {
     const archive = new AdmZip(buffer);
     const entries = new Set(archive.getEntries().map((entry) => entry.entryName));
     return entries.has("[Content_Types].xml") && entries.has("word/document.xml");
-  } catch (_error) {
+  } catch {
     return false;
   }
 }
