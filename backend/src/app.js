@@ -9,6 +9,7 @@ const notificationRoutes = require("./routes/notificationRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const { errorHandler } = require("./errors/errorHandler");
 const { AppError } = require("./errors/AppError");
+const { prisma } = require("./config/prisma");
 
 const app = express();
 
@@ -56,6 +57,25 @@ app.use(
   })
 );
 app.use(express.json({ limit: "100kb" }));
+
+app.get("/health", async (request, response) => {
+  const timestamp = new Date().toISOString();
+
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    response.status(200).json({
+      status: "healthy",
+      database: "connected",
+      timestamp,
+    });
+  } catch {
+    response.status(503).json({
+      status: "unhealthy",
+      database: "unavailable",
+      timestamp,
+    });
+  }
+});
 
 app.use("/api/auth", authRoutes);
 app.use("/api/candidate", candidateRoutes);
