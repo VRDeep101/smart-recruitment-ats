@@ -1,9 +1,11 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Register.css";
 
 function Register() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -45,15 +47,32 @@ function Register() {
       return;
     }
 
-    alert(
-      "Registration form submitted! Backend integration is pending."
+    // Save basic user details only.
+    // Passwords are not stored in localStorage.
+    const userData = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      role: formData.role,
+    };
+
+    localStorage.setItem(
+      "talentflowUser",
+      JSON.stringify(userData)
     );
+
+    if (formData.role === "Candidate") {
+      alert("Registration successful!");
+      navigate("/candidate-dashboard");
+    } else {
+      alert("HR registration submitted! HR Dashboard integration is pending.");
+      navigate("/login");
+    }
   };
 
   return (
     <div className="register-container">
 
-      {/* Left Welcome Section */}
+      {/* LEFT WELCOME SECTION */}
       <div className="register-left">
 
         <h1>TalentFlow</h1>
@@ -75,7 +94,7 @@ function Register() {
 
       </div>
 
-      {/* Right Registration Section */}
+      {/* RIGHT REGISTRATION SECTION */}
       <div className="register-right">
 
         <form
@@ -93,7 +112,7 @@ function Register() {
 
           <div className="form-grid">
 
-            {/* Full Name */}
+            {/* FULL NAME */}
             <div className="form-group">
 
               <label htmlFor="name">
@@ -113,7 +132,7 @@ function Register() {
 
             </div>
 
-            {/* Email */}
+            {/* EMAIL */}
             <div className="form-group">
 
               <label htmlFor="email">
@@ -133,7 +152,7 @@ function Register() {
 
             </div>
 
-            {/* Password */}
+            {/* PASSWORD */}
             <div className="form-group">
 
               <label htmlFor="password">
@@ -154,7 +173,7 @@ function Register() {
 
             </div>
 
-            {/* Confirm Password */}
+            {/* CONFIRM PASSWORD */}
             <div className="form-group">
 
               <label htmlFor="confirmPassword">
@@ -174,7 +193,7 @@ function Register() {
 
             </div>
 
-            {/* Role */}
+            {/* ROLE */}
             <div className="form-group full-width">
 
               <label htmlFor="role">
@@ -188,24 +207,33 @@ function Register() {
                 onChange={handleChange}
                 required
               >
-                <option value="Candidate">Candidate</option>
-                <option value="HR">HR</option>
+
+                <option value="Candidate">
+                  Candidate
+                </option>
+
+                <option value="HR">
+                  HR
+                </option>
+
               </select>
 
             </div>
 
           </div>
 
-          {/* Register Button */}
+          {/* REGISTER BUTTON */}
           <button type="submit">
             Create Account →
           </button>
 
-          {/* Login Link */}
+          {/* LOGIN LINK */}
           <p className="login-link">
             Already have an account?
             {" "}
-            <Link to="/login">Sign in</Link>
+            <Link to="/login">
+              Sign in
+            </Link>
           </p>
 
         </form>
